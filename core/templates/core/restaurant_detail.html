@@ -1,0 +1,55 @@
+{% extends 'core/base.html' %}
+
+{% block content %}
+    <div class="detail-container">
+        <a href="{% url 'restaurant_list' %}" class="back-link">Wróć do listy restauracji</a>
+        <div class="restaurant-header">
+            <h2>{{ restaurant.name }}</h2>
+
+            {% if restaurant.photo %}
+                <div class="photo-container">
+                    <img src="{{ restaurant.photo.url }}" alt="Zdjęcie {{ restaurant.name }}" class="restaurant-photo">
+                </div>
+            {% endif %}
+
+            <p class="address">📍 {{ restaurant.address }}</p>
+            <p class="menu-types">
+                <strong>Rodzaj menu:</strong>
+                {% for category in restaurant.menu_categories.all %}
+                    {{ category.name }}{% if not forloop.last %}, {% endif %}
+                {% empty %}
+                    Brak informacji
+                {% endfor %}
+            </p>
+            <div class="average-rating">
+                <strong>Średnia ocen: </strong> 
+                {% if avg_rating %}
+                    <span class="rating-badge">⭐ {{ avg_rating }} / 5</span>
+                {% else %}
+                    <span class="no-rating">Brak ocen</span>
+                {% endif %}
+            </div>
+        </div>
+
+        <br><hr>
+
+        <div class="reviews-section">
+            <h3>Komentarze i oceny ({{ reviews.count }})</h3>
+            
+            {% for review in reviews %}
+                <div class="review-card">
+                    <div class="review-header">
+                        <strong>👤 {{ review.user.username }}</strong>
+                        <span class="review-date">{{ review.created_at|date:"d M Y, H:i" }}</span>
+                    </div>
+                    <div class="review-rating">Ocena: ⭐ {{ review.rating }} / 5</div>
+                    {% if review.comment %}
+                        <p class="review-text">"{{ review.comment }}"</p>
+                    {% endif %}
+                </div>
+            {% empty %}
+                <p>Nikt jeszcze nie ocenił tej restauracji. Bądź pierwszy!</p>
+            {% endfor %}
+        </div>
+    </div>
+{% endblock %}

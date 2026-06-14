@@ -1,0 +1,73 @@
+{% extends 'core/base.html' %}
+
+{% block content %}
+    <div class="search-container">
+        <form method="GET" action="{% url 'restaurant_list' %}" class="search-form">
+            
+            <input type="text" name="name" value="{{ search_name }}" placeholder="Szukaj po nazwie" class="search-input">
+            
+            <select name="menu" class="search-select">
+                <option value="">-- Menu --</option>
+                {% for category in menu_categories %}
+                    <option value="{{ category.id }}" {% if category.id|stringformat:"s" == search_menu %}selected{% endif %}>
+                        {{ category.name }}
+                    </option>
+                {% endfor %}
+            </select>
+
+            <select name="location" class="search-select">
+                <option value="">-- Lokalizacja --</option>
+                <option value="stare_miasto" {% if search_location == 'stare_miasto' %}selected{% endif %}>Stare Miasto</option>
+                <option value="piotrowo" {% if search_location == 'piotrowo' %}selected{% endif %}>Kampus Piotrowo</option>
+                <option value="jezyce" {% if search_location == 'jezyce' %}selected{% endif %}>Jeżyce</option>
+                <option value="wilda" {% if search_location == 'wilda' %}selected{% endif %}>Wilda</option>
+                <option value="lazarz" {% if search_location == 'lazarz' %}selected{% endif %}>Łazarz</option>
+                <option value="grunwald" {% if search_location == 'grunwald' %}selected{% endif %}>Grunwald</option>
+                <option value="rataje" {% if search_location == 'rataje' %}selected{% endif %}>Rataje</option>
+                <option value="winogrady" {% if search_location == 'winogrady' %}selected{% endif %}>Winogrady</option>
+                <option value="piatkowo" {% if search_location == 'piatkowo' %}selected{% endif %}>Piątkowo</option>
+            </select> 
+            
+            <input type="number" name="radius" value="{{ search_radius }}" step="0.5" min="0" placeholder="Odległość (km)" class="search-input">
+
+            <button type="submit" class="search-btn">Szukaj</button>
+            <a href="{% url 'restaurant_list' %}" class="clear-btn">Wyczyść</a>
+        </form>
+    </div>
+
+    <div class="restaurant-grid">
+    {% for restaurant in restaurants %}
+        <a href="{% url 'restaurant_detail' restaurant.pk %}" class="card-link">
+            <div class="restaurant-card">
+                <div class="restaurant-name">{{ restaurant.name }}</div>
+                <div class="restaurant-address">📍 {{ restaurant.address }}</div>
+
+                {% if restaurant.distance != None %}
+                    <div class="restaurant-distance">Odległość: {{ restaurant.distance|floatformat:1 }} km</div>
+                {% endif %}
+
+                <div class="card-footer">
+                    <div class="categories">
+                        Menu: 
+                        {% for category in restaurant.menu_categories.all %}
+                            {{ category.name }}{% if not forloop.last %}, {% endif %}
+                        {% empty %}
+                            Brak
+                        {% endfor %}
+                    </div>
+                    
+                    <div class="card-rating">
+                        {% if restaurant.avg_rating %}
+                            ⭐ {{ restaurant.avg_rating|floatformat:1 }} / 5
+                        {% else %}
+                            <span class="no-rating">Brak ocen</span>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </a>
+    {% empty %}
+        <p>Brak restauracji spełniających kryteria.</p>
+    {% endfor %}
+</div>
+{% endblock %}
