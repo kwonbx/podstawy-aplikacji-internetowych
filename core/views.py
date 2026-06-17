@@ -2,6 +2,14 @@ import math
 from django.shortcuts import render, get_object_or_404
 from django.db.models import Avg
 from .models import Restaurant, Review, MenuCategory
+from .forms import CustomUserCreationForm
+from django.contrib.auth import login
+from django.shortcuts import render, redirect, get_object_or_404
+from django.contrib.auth.decorators import login_required
+from django.shortcuts import render, redirect, get_object_or_404
+from .forms import RestaurantForm, ReviewForm
+from django.core.exceptions import PermissionDenied
+from django.db.models.expressions import RawSQL
 
 def calculate_distance(lat1, lon1, lat2, lon2):
     return math.sqrt((lat2 - lat1)**2 + (lon2 - lon1)**2) * 111.0
@@ -74,9 +82,107 @@ def restaurant_detail(request, pk):
     if avg_rating is not None:
         avg_rating = round(avg_rating, 1)
 
+    user_review = None
+    if request.user.is_authenticated:
+        user_review = Review.objects.filter(restaurant=restaurant, user=request.user).first()
+
+    if request.method == 'POST':
+        if not request.user.is_authenticated or user_review:
+            return redirect('restaurant_detail', pk=restaurant.pk)
+
+        form = ReviewForm(request.POST)
+        if form.is_valid():
+            review = form.save(commit=False)
+            review.restaurant = restaurant
+            review.user = request.user
+            review.save()
+            return redirect('restaurant_detail', pk=restaurant.pk)
+    else:
+        form = ReviewForm()
+
     context = {
         'restaurant': restaurant,
         'reviews': reviews,
         'avg_rating': avg_rating,
+        'user_review': user_review,
+        'form': form,
     }
     return render(request, 'core/restaurant_detail.html', context)
+
+def register(request):
+    if request.method == 'POST':
+        form = CustomUserCreationForm(request.POST)
+        if form.is_valid():
+            user = form.save()
+            login(request, user)
+            return redirect('restaurant_list')
+    else:
+        form = CustomUserCreationForm()
+        
+    return render(request, 'registration/register.html', {'form': form})
+
+@login_required
+def restaurant_create(request):
+    if request.method == 'POST':
+        form = RestaurantForm(request.POST, request.FILES)
+        if form.is_valid():
+            restaurant = form.save(commit=False)
+            restaurant.created_by = request.user
+            restaurant.save()
+            form.save_m2m()
+
+            new_cats_string = form.cleaned_data.get('new_categories')
+            
+            if new_cats_string:
+                cat_names = [name.strip().capitalize() for name in new_cats_string.split(',') if name.strip()]
+                
+                for cat_name in cat_names:
+                    category_obj, created = MenuCategory.objects.get_or_create(name=cat_name)
+                    
+                    restaurant.menu_categories.add(category_obj)
+                    
+            return redirect('restaurant_detail', pk=restaurant.pk)
+    else:
+        form = RestaurantForm()
+        
+    return render(request, 'core/restaurant_form.html', {'form': form})
+
+@login_required
+def restaurant_delete(request, pk):
+    restaurant = get_object_or_404(Restaurant, pk=pk)
+
+    if restaurant.created_by != request.user:
+        raise PermissionDenied("Nie masz uprawnień do usunięcia tej restauracji.")
+
+    if request.method == 'POST':
+        restaurant.delete()
+        return redirect('restaurant_list')
+
+    return render(request, 'core/restaurant_confirm_delete.html', {'restaurant': restaurant})
+
+@login_required
+def review_delete(request, pk):
+    review = get_object_or_404(Review, pk=pk)
+    
+    if review.user != request.user:
+        raise PermissionDenied("Nie masz uprawnień do usunięcia tej opinii.")
+        
+    restaurant_pk = review.restaurant.pk
+    
+    if request.method == 'POST':
+        review.delete()
+        return redirect('restaurant_detail', pk=restaurant_pk)
+
+    return render(request, 'core/review_confirm_delete.html', {'review': review})
+
+@login_required
+def review_search(request):
+    query = request.GET.get('q', '').strip()
+    reviews = []
+    
+    if query:
+        reviews = Review.objects.annotate(
+            match=RawSQL("MATCH(comment) AGAINST (%s IN NATURAL LANGUAGE MODE)", (query,))
+        ).filter(match__gt=0).order_by('-match', '-created_at')
+
+    return render(request, 'core/review_search.html', {'reviews': reviews, 'query': query})

@@ -1,0 +1,42 @@
+{% extends 'core/base.html' %}
+
+{% block content %}
+<div class="auth-container" style="max-width: 800px; margin: 0 auto 30px; box-shadow: none; border: 1px solid #bdc3c7;">
+    <h2 style="text-align: center; margin-bottom: 20px;">Wyszukiwarka Opinii</h2>
+    <form method="GET" style="display: flex; gap: 10px;">
+        <input type="text" name="q" value="{{ query }}" class="search-input" placeholder="Szukaj w komentarzach (np. pyszne, obsługa)..." style="flex-grow: 1; margin: 0;">
+        <button type="submit" class="auth-btn" style="margin: 0; white-space: nowrap; max-width: 150px;">Szukaj</button>
+    </form>
+</div>
+
+<div class="reviews-section" style="max-width: 800px; margin: 0 auto;">
+    {% if query %}
+        <h3 style="margin-bottom: 20px;">Znalezione komentarze ({{ reviews|length }}):</h3>
+        {% for review in reviews %}
+            <div class="review-card">
+                <div class="review-header">
+                    <span>
+                        <strong>👤 {{ review.user.username }}</strong> ocenia lokal <strong>{{ review.restaurant.name }}</strong>
+                    </span>
+                    <span class="review-date">{{ review.created_at|date:"d M Y, H:i" }}</span>
+                </div>
+                <div class="review-rating">Ocena: ⭐ {{ review.rating }} / 5</div>
+                
+                <p class="review-text" style="font-size: 1.1rem;">"{{ review.comment }}"</p>
+                
+                <div style="text-align: right; margin-top: 10px;">
+                    <a href="{% url 'restaurant_detail' review.restaurant.pk %}" class="link-forward-review">
+                        Przejdź do profilu restauracji
+                    </a>
+                </div>
+            </div>
+        {% empty %}
+            <div style="text-align: center; padding: 40px; background: white; border-radius: 5px; border: 1px solid #bdc3c7;">
+                <p style="color: #7f8c8d; font-size: 1.1rem; margin: 0;">Nie znaleziono żadnych komentarzy zawierających słowo: <strong>{{ query }}</strong>.</p>
+            </div>
+        {% endfor %}
+    {% else %}
+        <p style="text-align: center; color: #7f8c8d;">Wpisz słowo kluczowe w pasku powyżej, aby przeszukać bazę opinii.</p>
+    {% endif %}
+</div>
+{% endblock %}

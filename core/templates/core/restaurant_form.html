@@ -1,0 +1,14 @@
+{% extends 'core/base.html' %}
+
+{% block content %}
+<div class="auth-container" style="max-width: 600px;"> <h2>Dodaj nową restaurację</h2>
+    
+    <form method="POST" enctype="multipart/form-data" class="auth-form">
+        {% csrf_token %}
+        {{ form.as_p }}
+        
+        <button type="submit" class="auth-btn">Zapisz restaurację</button>
+        <a href="{% url 'restaurant_list' %}" class="clear-btn" style="display: block; text-align: center; margin-top: 15px;">Anuluj</a>
+    </form>
+</div>
+{% endblock %}

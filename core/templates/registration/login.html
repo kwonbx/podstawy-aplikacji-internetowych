@@ -1,0 +1,13 @@
+{% extends 'core/base.html' %}
+{% block content %}
+<div class="auth-container">
+    <h2>Logowanie</h2>
+    <form method="POST" class="auth-form">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <button type="submit" class="auth-btn">Zaloguj</button>
+    </form>
+    <p><a href="{% url 'password_reset' %}" class="auth-link">Zapomniałeś hasła?</a></p>
+    <p><a href="{% url 'register' %}" class="auth-link">Nie masz konta? Zarejestruj się</a></p>
+</div>
+{% endblock %}

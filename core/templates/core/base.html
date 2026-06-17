@@ -9,8 +9,38 @@
 </head>
 <body>
 
-    <header>
-        <h1>Gdzie dobrze zjeść?</h1>
+    <header class="main-header">
+        <div class="header-container">
+            <a href="{% url 'restaurant_list' %}" class="logo-link">
+                <h1>Gdzie dobrze zjeść?</h1>
+            </a>
+            
+            <nav class="auth-nav">
+                {% if user.is_authenticated %}
+                    <span class="user-welcome">Witaj, <strong>{{ user.username }}</strong>!</span>
+                    
+                    <form action="{% url 'review_search' %}" method="GET" class="inline-form">
+                        <button type="submit" class="nav-btn login-btn"">Szukaj opinii</button>
+                    </form>
+
+                    <form action="{% url 'restaurant_create' %}" method="GET" class="inline-form">
+                        <button type="submit" class="nav-btn register-btn">Dodaj lokal</button>
+                    </form>
+                    
+                    <form action="{% url 'logout' %}" method="POST" class="inline-form">
+                        {% csrf_token %}
+                        <button type="submit" class="nav-btn logout-btn">Wyloguj się</button>
+                    </form>
+                {% else %}
+                    <form action="{% url 'login' %}" method="GET" class="inline-form">
+                        <button type="submit" class="nav-btn login-btn">Zaloguj się</button>
+                    </form>
+                    <form action="{% url 'register' %}" method="GET" class="inline-form">
+                        <button type="submit" class="nav-btn register-btn">Rejestracja</button>
+                    </form>
+                {% endif %}
+            </nav>
+        </div>
     </header>
 
     <main>
