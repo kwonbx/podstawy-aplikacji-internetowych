@@ -20,10 +20,10 @@ from django.conf import settings
 from django.conf.urls.static import static
 
 urlpatterns = [
-    path('admin/', admin.site.urls),
-    path('accounts/', include('django.contrib.auth.urls')), 
-    path('', include('core.urls')),
+    path('admin/', admin.site.urls), # panel administratora
+    path('accounts/', include('django.contrib.auth.urls')), # wbudowane adresy autoryzacji
+    path('', include('core.urls')), # adresy aplikacji
 ]
 
 if settings.DEBUG:
-    urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
+    urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT) # obsluga wgranych zdjęć

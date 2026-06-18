@@ -16,7 +16,7 @@
             </a>
             
             <nav class="auth-nav">
-                {% if user.is_authenticated %}
+                {% if user.is_authenticated %} <!-- Jeśli zalogowany -->
                     <span class="user-welcome">Witaj, <strong>{{ user.username }}</strong>!</span>
                     
                     <form action="{% url 'review_search' %}" method="GET" class="inline-form">

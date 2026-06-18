@@ -5,7 +5,7 @@
         <div style="display: flex; justify-content: space-between; align-items: center;">
             <a href="{% url 'restaurant_list' %}" class="back-link">Wróć do listy restauracji</a>
             
-            {% if user == restaurant.created_by %}
+            {% if user == restaurant.created_by %} <!-- Jeśli użytkownik stworzył tę stronę -->
                 <a href="{% url 'restaurant_delete' restaurant.pk %}" class="delete-link">
                     Usuń tę restaurację
                 </a>
@@ -14,7 +14,7 @@
         <div class="restaurant-header">
             <h2>{{ restaurant.name }}</h2>
 
-            {% if restaurant.photo %}
+            {% if restaurant.photo %} <!-- Jeśli restauracja posiada zdjęcie -->
                 <div class="photo-container">
                     <img src="{{ restaurant.photo.url }}" alt="Zdjęcie {{ restaurant.name }}" class="restaurant-photo">
                 </div>
@@ -44,19 +44,19 @@
         <div class="reviews-section">
             <h3>Komentarze i oceny ({{ reviews.count }})</h3>
             
-            {% if user.is_authenticated %}
-                {% if user_review %}
+            {% if user.is_authenticated %} <!-- Jeśli zalogowany -->
+                {% if user_review %} <!-- Jeśli użytkownik już dodał opinię -->
                     <div style="background-color: #e8f8f5; padding: 15px; border-radius: 5px; margin-bottom: 30px; color: #27ae60; display: flex; justify-content: space-between; align-items: center; border: 1px solid #a3e4d7;">
                         <span>Dziękujemy! Twoja opinia o tym lokalu została już dodana.</span>
                         
                         <form action="{% url 'review_delete' user_review.pk %}" method="POST" style="margin: 0;">
                             {% csrf_token %}
-                            <a href="{% url 'review_delete' user_review.pk %}" class="auth-btn" style="background-color: #e74c3c; margin: 0; padding: 6px 12px; font-size: 0.9rem; text-decoration: none;">
+                            <a href="{% url 'review_delete' user_review.pk %}" class="auth-btn" style="background-color: #e74c3c; margin: 0; padding: 6px 12px; font-size: 15px; text-decoration: none;">
                                 Usuń aktualną ocenę
                             </a>
                         </form>
                     </div>
-                {% else %}
+                {% else %} <!-- Brak oceny od użytkownika -->
                     <div class="auth-container" style="max-width: 100%; width: 800px; margin: 0 0 30px 0; padding: 20px; box-shadow: none; border: 1px solid #bdc3c7;">
                         <h4 style="margin-top: 0;">Dodaj swoją ocenę ⭐</h4>
                         <form method="POST">
@@ -68,7 +68,7 @@
                         </form>
                     </div>
                 {% endif %}
-            {% else %}
+            {% else %} <!-- Niezalogowany -->
                 <p style="margin-bottom: 30px;"><a href="{% url 'login' %}" class="auth-link">Zaloguj się</a>, aby wystawić ocenę.</p>
             {% endif %}
             {% for review in reviews %}

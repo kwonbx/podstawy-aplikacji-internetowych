@@ -2,7 +2,7 @@
 
 {% block content %}
 <div class="auth-container" style="max-width: 800px; margin: 0 auto 30px; box-shadow: none; border: 1px solid #bdc3c7;">
-    <h2 style="text-align: center; margin-bottom: 20px;">Wyszukiwarka Opinii</h2>
+    <h2 style="text-align: center; margin-bottom: 20px;">Wyszukiwarka opinii</h2>
     <form method="GET" style="display: flex; gap: 10px;">
         <input type="text" name="q" value="{{ query }}" class="search-input" placeholder="Szukaj w komentarzach (np. pyszne, obsługa)..." style="flex-grow: 1; margin: 0;">
         <button type="submit" class="auth-btn" style="margin: 0; white-space: nowrap; max-width: 150px;">Szukaj</button>
@@ -22,7 +22,7 @@
                 </div>
                 <div class="review-rating">Ocena: ⭐ {{ review.rating }} / 5</div>
                 
-                <p class="review-text" style="font-size: 1.1rem;">"{{ review.comment }}"</p>
+                <p class="review-text" style="font-size: 18px;">"{{ review.comment }}"</p>
                 
                 <div style="text-align: right; margin-top: 10px;">
                     <a href="{% url 'restaurant_detail' review.restaurant.pk %}" class="link-forward-review">
@@ -32,7 +32,7 @@
             </div>
         {% empty %}
             <div style="text-align: center; padding: 40px; background: white; border-radius: 5px; border: 1px solid #bdc3c7;">
-                <p style="color: #7f8c8d; font-size: 1.1rem; margin: 0;">Nie znaleziono żadnych komentarzy zawierających słowo: <strong>{{ query }}</strong>.</p>
+                <p style="color: #7f8c8d; font-size: 18px; margin: 0;">Nie znaleziono żadnych komentarzy zawierających słowo: <strong>{{ query }}</strong>.</p>
             </div>
         {% endfor %}
     {% else %}

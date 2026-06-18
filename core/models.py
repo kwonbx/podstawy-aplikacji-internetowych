@@ -2,12 +2,14 @@ from django.db import models
 from django.contrib.auth.models import User
 from django.core.validators import MinValueValidator, MaxValueValidator
 
+# rodzaj serwowanego menu - tylko nazwa
 class MenuCategory(models.Model):
     name = models.CharField(max_length=100, unique=True, verbose_name="Rodzaj menu")
 
     def __str__(self):
         return self.name
 
+# restauracja
 class Restaurant(models.Model):
     name = models.CharField(max_length=200, verbose_name="Nazwa")
     address = models.CharField(max_length=255, verbose_name="Adres")
@@ -20,6 +22,7 @@ class Restaurant(models.Model):
     def __str__(self):
         return self.name
 
+# opinia
 class Review(models.Model):
     restaurant = models.ForeignKey(Restaurant, on_delete=models.CASCADE, related_name='reviews')
     user = models.ForeignKey(User, on_delete=models.CASCADE)

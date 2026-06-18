@@ -5,13 +5,15 @@ from django.db import migrations
 
 class Migration(migrations.Migration):
 
+    # zależność od poprzedniej migracji
     dependencies = [
         ('core', '0001_initial'),
     ]
 
     operations = [
+        # własny kod sql
         migrations.RunSQL(
-            sql='CREATE FULLTEXT INDEX review_comment_fts_idx ON core_review (comment);',
-            reverse_sql='DROP INDEX review_comment_fts_idx ON core_review;'
+            sql='CREATE FULLTEXT INDEX review_comment_fts_idx ON core_review (comment);', # zbudowanie indeksu pelnotekstowego
+            reverse_sql='DROP INDEX review_comment_fts_idx ON core_review;' # instrukcja w razie cofania zmian
         )
     ]

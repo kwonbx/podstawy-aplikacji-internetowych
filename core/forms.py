@@ -4,6 +4,7 @@ from django.contrib.auth.models import User
 from django.core.exceptions import ValidationError
 from .models import Restaurant, MenuCategory, Review
 
+# formularz rejestracji na podstawie gotowego szablonu + pole adresu email
 class CustomUserCreationForm(UserCreationForm):
     email = forms.EmailField(required=True, label='Adres e-mail')
 
@@ -18,7 +19,8 @@ class CustomUserCreationForm(UserCreationForm):
             raise ValidationError("Konto z tym adresem e-mail już istnieje. Zaloguj się lub użyj innego adresu.")
         
         return email
-    
+
+# dodawanie restauracji 
 class RestaurantForm(forms.ModelForm):
     new_categories = forms.CharField(
         required=False,

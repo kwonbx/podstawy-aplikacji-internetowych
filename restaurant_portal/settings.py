@@ -37,7 +37,7 @@ INSTALLED_APPS = [
     'django.contrib.sessions',
     'django.contrib.messages',
     'django.contrib.staticfiles',
-    'core',
+    'core', # dodana aplikacjia
 ]
 
 MIDDLEWARE = [
@@ -52,6 +52,7 @@ MIDDLEWARE = [
 
 ROOT_URLCONF = 'restaurant_portal.urls'
 
+# konfiguracja plikow html
 TEMPLATES = [
     {
         'BACKEND': 'django.template.backends.django.DjangoTemplates',
@@ -73,6 +74,7 @@ WSGI_APPLICATION = 'restaurant_portal.wsgi.application'
 # Database
 # https://docs.djangoproject.com/en/6.0/ref/settings/#databases
 
+# połączenie z bazą danych
 DATABASES = {
     'default': {
         'ENGINE': 'django.db.backends.mysql',
@@ -128,4 +130,4 @@ MEDIA_ROOT = BASE_DIR / 'media'
 LOGIN_REDIRECT_URL = 'restaurant_list'
 LOGOUT_REDIRECT_URL = 'restaurant_list'
 
-EMAIL_BACKEND = 'django.core.mail.backends.console.EmailBackend'
+EMAIL_BACKEND = 'django.core.mail.backends.console.EmailBackend' # wiadomości email w konsoli
